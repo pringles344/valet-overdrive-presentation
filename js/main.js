@@ -18,6 +18,8 @@ if(window.Reveal){
   const canvas=document.getElementById('lot-bg');
   if(!canvas) return;
   const ctx=canvas.getContext('2d');
+  window.__lotError=null;
+  try{
   let W,H,DPR;
   function resize(){
     DPR=Math.min(devicePixelRatio||1,2);
@@ -231,4 +233,5 @@ if(window.Reveal){
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+  }catch(e){ window.__lotError=e.message+' @ '+(e.stack||'').split('\\n')[1]; }
 })();
