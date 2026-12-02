@@ -98,15 +98,15 @@ tbBtns.forEach(b=>{
     return pts;
   }
 
-  const fishCount=3;
+  const fishCount=5;
   const fish=[];
   for(let k=0;k<fishCount;k++){
     fish.push({
       x:Math.random()*width,
       y:Math.random()*height,
-      vx:0.15+Math.random()*0.25,
-      vy:(Math.random()-0.5)*0.15,
-      scale:0.6+Math.random()*0.6,
+      vx:0.2+Math.random()*0.35,
+      vy:(Math.random()-0.5)*0.2,
+      scale:0.8+Math.random()*0.9,
       phase:Math.random()*Math.PI*2,
       flip:Math.random()>0.5?1:-1
     });
