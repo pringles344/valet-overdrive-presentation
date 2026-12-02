@@ -20,6 +20,7 @@ if(window.Reveal){
   const ctx=canvas.getContext('2d');
   window.__lotError=null;
   try{
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W,H,DPR;
   function resize(){
     DPR=Math.min(devicePixelRatio||1,2);
@@ -53,9 +54,10 @@ if(window.Reveal){
     for(let k=0;k<n;k++) stalls.push({x:startX+k*spacing, id:String.fromCharCode(65+k)});
     window.__CL=CL;
   }
-  layout(); window.addEventListener('resize',()=>{resize();layout();});
+  layout(); window.addEventListener('resize',()=>{resize(); layout();});
 
   // ---- cars ----
+  let time=0, last=0;
   const DUR={drive:3.4, park:1.6, wait:5.0+Math.random()*4, pull:1.6, exit:3.6};
   const cars=[];
   function spawn(i){
@@ -74,9 +76,6 @@ if(window.Reveal){
 
   function lerp(a,b,t){ return a+(b-a)*t; }
   function ease(t){ return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2; }
-
-  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let time=0, last=0;
 
   function updateCars(dt){
     for(const c of cars){
