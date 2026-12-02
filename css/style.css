@@ -93,20 +93,20 @@ p{margin:0 0 14px;color:var(--text)}
 .mlo{font-family:var(--font-heading);font-size:11px;color:var(--accent);
   letter-spacing:0.2em;text-transform:uppercase;margin-bottom:6px;display:block}
 
-/* Wizard frog illustration (cover hero) */
-.frog-hero{
-  position:absolute;top:50%;right:60px;transform:translateY(-50%);
-  width:420px;height:auto;max-width:55vw;max-height:70vh;object-fit:contain;
+/* Code-drawn SVG hero (wizard-frog valet) — drawn in SVG, not an image */
+.svg-hero{
+  position:absolute;top:50%;right:40px;transform:translateY(-50%);
+  width:420px;height:auto;max-width:55vw;max-height:75vh;
   z-index:3;pointer-events:none;
-  filter:drop-shadow(0 24px 40px rgba(3,5,5,0.15));
+  filter:drop-shadow(0 24px 40px rgba(3,5,5,0.12));
   animation:float 6s ease-in-out infinite;
 }
 @keyframes float{
   0%,100%{transform:translateY(-50%) translateY(0)}
   50%{transform:translateY(-50%) translateY(-14px)}
 }
-.frog-bubble{
-  position:absolute;border-radius:50%;background:rgba(172,67,176,0.15);
+.svg-bubble{
+  position:absolute;border-radius:50%;background:rgba(172,67,176,0.16);
   border:2px solid var(--accent-purple);pointer-events:none;z-index:3;
   animation:bubbleRise 4s ease-in-out infinite;
 }
@@ -115,6 +115,22 @@ p{margin:0 0 14px;color:var(--text)}
   50%{opacity:0.7}
   100%{transform:translateY(-30px) scale(0.8);opacity:0}
 }
+
+/* Small code-drawn spot illustrations for content slides */
+.svg-spot{
+  width:170px;height:auto;display:block;margin:0 auto 10px;
+  filter:drop-shadow(0 12px 24px rgba(3,5,5,0.10));
+  animation:float 5s ease-in-out infinite;
+}
+
+/* Sketchy hand-drawn line style used inside SVGs */
+.svg-sketch{fill:none;stroke:var(--text);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.svg-sketch-thick{stroke-width:4.5}
+.svg-fill-green{fill:var(--accent-secondary)}
+.svg-fill-blue{fill:var(--accent)}
+.svg-fill-purple{fill:var(--accent-purple)}
+.svg-fill-white{fill:#ffffff}
+.svg-fill-yellow{fill:#f4d03f}
 
 /* Floating toolbar — glass, hand-drawn */
 #car-toolbar{
@@ -174,5 +190,5 @@ p{margin:0 0 14px;color:var(--text)}
   .two-col{grid-template-columns:1fr}.nav{right:30px;bottom:20px}
   .progress{left:30px;width:140px}
   #car-toolbar{left:20px;top:110px}
-  .frog-hero{right:20px;width:280px}
+  .svg-hero{right:20px;width:280px}
 }
