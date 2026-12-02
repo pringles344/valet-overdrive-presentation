@@ -45,7 +45,7 @@ if(window.Reveal){
   // ---- layout ----
   let stalls=[], laneY=0, stallY=0;
   function layout(){
-    stallY=H*0.24; laneY=H*0.64;
+    stallY=H*0.27; laneY=H*0.64;
     const CL=Math.min(170, W*0.17), CW=CL*0.46;
     const spacing=CL*1.34;
     const n=Math.max(3,Math.floor((W-CL)/spacing));
