@@ -1,0 +1,58 @@
+{
+  "source": {
+    "file": "wizard-frog-og.png",
+    "width": 1200,
+    "height": 630
+  },
+  "measurement": {
+    "k": 8,
+    "sampling": {
+      "method": "deterministic_stratified",
+      "max_pixels": 160000,
+      "sampled_pixels": 160000
+    }
+  },
+  "palette": [
+    {
+      "hex": "#ffffff",
+      "coverage": 0.9315,
+      "role": "background"
+    },
+    {
+      "hex": "#3068b3",
+      "coverage": 0.0297,
+      "role": "accent"
+    },
+    {
+      "hex": "#72a848",
+      "coverage": 0.0162,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#cfd0d0",
+      "coverage": 0.0088,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#030505",
+      "coverage": 0.0082,
+      "role": "text"
+    },
+    {
+      "hex": "#ac43b0",
+      "coverage": 0.0033,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#2e433f",
+      "coverage": 0.0015,
+      "role": "unassigned"
+    },
+    {
+      "hex": "#8da6bd",
+      "coverage": 0.0007,
+      "role": "unassigned"
+    }
+  ],
+  "measured": true
+}
