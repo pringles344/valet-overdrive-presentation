@@ -65,6 +65,12 @@ body{background:var(--bg);font-family:'Lora',Georgia,serif}
 #lot-bg{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;background:var(--bg)}
 .reveal{position:relative;z-index:1}
 
+/* Gentle scrim behind slide text for legibility over the lot */
+.depth-pane,.reveal .depth-pane{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(55% 45% at 38% 45%, rgba(5,11,17,0.55) 0%, rgba(5,11,17,0.15) 55%, transparent 100%);
+}
+
 /* reveal chrome */
 .reveal .progress{color:var(--green);height:4px}
 .reveal .controls{color:var(--accent-2)}

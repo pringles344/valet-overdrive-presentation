@@ -54,7 +54,7 @@ if(window.Reveal){
     for(let k=0;k<n;k++) stalls.push({x:startX+k*spacing, id:String.fromCharCode(65+k)});
     window.__CL=CL;
   }
-  layout(); window.addEventListener('resize',()=>{resize(); layout();});
+  layout(); window.addEventListener('resize',()=>{resize(); layout(); cars.forEach((c,i)=>c.stall=stalls[i%stalls.length]);});
 
   // ---- cars ----
   let time=0, last=0;
@@ -65,7 +65,7 @@ if(window.Reveal){
     return {stall, state:'drive', t:0, dur:DUR, x:-200, y:laneY, ang:0,
       color:CAR_COLORS[i%CAR_COLORS.length], phase:Math.random()*Math.PI*2};
   }
-  for(let i=0;i<5;i++) cars.push(spawn(i));
+  for(let i=0;i<Math.min(5,stalls.length);i++) cars.push(spawn(i));
   if(reduced){
     cars.forEach(c=>{ c.state='wait'; c.x=c.stall.x; c.y=stallY; c.ang=-Math.PI/2; });
   } else {
