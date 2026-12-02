@@ -20,11 +20,12 @@ window.addEventListener('load',()=>{});
   if(!canvas) return;
   const ctx=canvas.getContext('2d');
   let W,H,COLS,ROWS;
-  const CELL=13;
+  const CELL=10;
   const RAMP=' .oO:-=+*xX&%$#@'.split('');     // luminance ramp dark -> bright
   const KEYCAPS=['#4a7fd4','#6abf69','#e05555','#e0a030','#b06ab0','#ffffff','#5f9fd4','#d4a03d'];
   const BG='#050b11';
-  const BL=58, BH=25;                            // car body half-length/half-height (px)
+  const BL=82, BH=40;                            // car body half-length/half-height (px)
+  const CAR_RAD=BL*1.15;                         // rotation-safe cull radius (BL is the long axis)
 
   function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight;
     COLS=Math.ceil(W/CELL)+1; ROWS=Math.ceil(H/CELL)+1; }
@@ -62,8 +63,8 @@ window.addEventListener('load',()=>{});
   // ---- Stall layout ----
   let stalls=[], laneY=0, stallY=0;
   function layout(){
-    laneY=H*0.76; stallY=H*0.28;
-    const spacing=BL*3.0;
+    laneY=H*0.74; stallY=H*0.26;
+    const spacing=BL*2.7;
     const n=Math.max(3,Math.floor((W-120)/spacing));
     const startX=(W-(n-1)*spacing)/2;
     stalls=[];
@@ -103,18 +104,18 @@ window.addEventListener('load',()=>{});
     // stall bay lines + back curb
     stalls.forEach((s,k)=>{
       for(let yy=stallY-BH*1.5; yy<=laneY-BH*0.9; yy+=CELL){
-        markings.push({x:s.x-BL*1.25, y:yy, ch:'|', color:'#3a4a5e', alpha:0.5});
-        markings.push({x:s.x+BL*1.25, y:yy, ch:'|', color:'#3a4a5e', alpha:0.5});
+        markings.push({x:s.x-BL*1.25, y:yy, ch:'|', color:'#46587a', alpha:0.7});
+        markings.push({x:s.x+BL*1.25, y:yy, ch:'|', color:'#46587a', alpha:0.7});
       }
       // stall number tag
-      markings.push({x:s.x, y:laneY-BH*1.15, ch:String.fromCharCode(65+k), color:'#4e5e74', alpha:0.6});
+      markings.push({x:s.x, y:laneY-BH*1.15, ch:String.fromCharCode(65+k), color:'#8da6bd', alpha:0.8});
     });
     // back curb line
-    for(let xx=0; xx<=W; xx+=CELL) markings.push({x:xx, y:stallY-BH*1.75, ch:'_', color:'#43536a', alpha:0.45});
+    for(let xx=0; xx<=W; xx+=CELL) markings.push({x:xx, y:stallY-BH*1.75, ch:'_', color:'#54668a', alpha:0.6});
     // lane dashes
-    for(let xx=CELL; xx<=W; xx+=CELL*3){ markings.push({x:xx, y:laneY, ch:'-', color:'#4e5e74', alpha:0.5}); }
+    for(let xx=CELL; xx<=W; xx+=CELL*3){ markings.push({x:xx, y:laneY, ch:'-', color:'#5a6e8e', alpha:0.7}); }
     // entrance marker left
-    for(let yy=laneY-3*CELL; yy<=laneY+3*CELL; yy+=CELL) markings.push({x:6, y:yy, ch:':', color:'#5f697b', alpha:0.5});
+    for(let yy=laneY-3*CELL; yy<=laneY+3*CELL; yy+=CELL) markings.push({x:6, y:yy, ch:':', color:'#7a8ba8', alpha:0.7});
 
     markings.forEach(m=>{
       const gx=Math.round(m.x/CELL)*CELL, gy=Math.round(m.y/CELL)*CELL;
@@ -161,7 +162,8 @@ window.addEventListener('load',()=>{});
         let hit=null, bestLum=0;
         for(let i=0;i<cars.length;i++){
           const c=cars[i];
-          if(px<c.cx-BL*1.6||px>c.cx+BL*1.6||py<c.cy-BH*1.6||py>c.cy+BH*1.6) continue;
+          // Rotation-safe cull: the long axis is BL, so cull on a BL-based square
+          if(px<c.cx-CAR_RAD||px>c.cx+CAR_RAD||py<c.cy-CAR_RAD||py>c.cy+CAR_RAD) continue;
           const dx=px-c.cx, dy=py-c.cy;
           const cos=Math.cos(c.angle), sin=Math.sin(c.angle);
           const lx=( dx*cos+dy*sin)/BL;
