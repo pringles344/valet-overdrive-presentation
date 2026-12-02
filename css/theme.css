@@ -61,8 +61,8 @@ body{background:var(--bg);font-family:'Lora',Georgia,serif}
 .card h3{font-size:18px;margin:0 0 8px}
 .card p{font-size:15px;line-height:1.45;margin:0}
 
-/* ASCII car-lot canvas sits behind reveal */
-#fish-bg{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;background:var(--bg)}
+/* Vector car-lot canvas sits behind reveal */
+#lot-bg{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;background:var(--bg)}
 .reveal{position:relative;z-index:1}
 
 /* reveal chrome */

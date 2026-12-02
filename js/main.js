@@ -8,215 +8,227 @@ if(window.Reveal){
     controls:true, progress:true, slideNumber:'c/t',
     hash:true, fragments:true,
     keyboard:true, overview:true, touch:true
-  }).then(()=>{});
+  });
 }
-window.addEventListener('load',()=>{});
 
-/* ---------- ASCII Car Lot background (Canvas) ----------
-   A parking lot drawn in keycap-style ASCII character tiles: cars made of
-   colorful character tiles drive in from the lane, park nose-in, then leave. */
+/* ---------- Vector car lot background (Canvas 2D) ----------
+   A dark parking lot rendered in clean vector shapes: cars drive in from the
+   lane, arc into their stalls nose-up, wait, then pull out and leave. */
 (function(){
-  const canvas=document.getElementById('fish-bg');
+  const canvas=document.getElementById('lot-bg');
   if(!canvas) return;
   const ctx=canvas.getContext('2d');
-  let W,H,COLS,ROWS;
-  const CELL=10;
-  const RAMP=' .oO:-=+*xX&%$#@'.split('');     // luminance ramp dark -> bright
-  const KEYCAPS=['#4a7fd4','#6abf69','#e05555','#e0a030','#b06ab0','#ffffff','#5f9fd4','#d4a03d'];
-  const BG='#050b11';
-  const BL=82, BH=40;                            // car body half-length/half-height (px)
-  const CAR_RAD=BL*1.15;                         // rotation-safe cull radius (BL is the long axis)
-
-  function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight;
-    COLS=Math.ceil(W/CELL)+1; ROWS=Math.ceil(H/CELL)+1; }
+  let W,H,DPR;
+  function resize(){
+    DPR=Math.min(devicePixelRatio||1,2);
+    W=innerWidth; H=innerHeight;
+    canvas.width=W*DPR; canvas.height=H*DPR;
+    canvas.style.width=W+'px'; canvas.style.height=H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
   window.addEventListener('resize',resize); resize();
 
-  function hash2(a,b){ const h=(a*374761393+b*668265263)|0; let x=(h^(h>>13))|0;
-    x=Math.imul(x,1274126177)|0; return ((x^(x>>16))>>>0)/4294967295; }
-
-  // ---- Car shape (top-down, nose to local +x) ----
-  // Returns {lum, kind}: kind ∈ body|cabin|glass|wheel|head|tail
-  function carLumAt(x,y){
-    const ay=Math.abs(y);
-    let lum=0, kind='body';
-    // BODY — flat body with tapered nose
-    const hh=(xx)=>xx>0.82 ? 0.5*(1-(xx-0.82)/0.18*0.72) : 0.5;
-    if(x>=-1 && x<=1){
-      const h=hh(x);
-      if(ay<=h){ lum=0.62+0.38*(1-(y+h)/(2*h)); kind='body'; }
-    }
-    // CABIN / roof — slightly inset central box
-    if(x>=-0.58 && x<=0.30 && ay<=0.40){ lum=0.46; kind='cabin'; }
-    // WINDSHIELD + rear glass — darker bands
-    if(x>0.30 && x<=0.55 && ay<=0.37){ lum=0.30; kind='glass'; }
-    if(x>=-0.80 && x<-0.58 && ay<=0.37){ lum=0.30; kind='glass'; }
-    // WHEELS — four dark blocks
-    const wheel=(wx,wy)=>Math.abs(x-wx)<0.15 && Math.abs(y-wy)<0.12;
-    if(wheel(0.62,0.5)||wheel(0.62,-0.5)||wheel(-0.62,0.5)||wheel(-0.62,-0.5)) return {lum:0.10,kind:'wheel'};
-    // HEADLIGHTS — bright at the nose
-    if(x>0.96 && ay>0.18 && ay<=0.34) return {lum:1.3,kind:'head'};
-    // TAILLIGHTS — red at the rear
-    if(x<-0.96 && ay>0.20 && ay<=0.34) return {lum:1.0,kind:'tail'};
-    return {lum, kind};
+  // roundRect fallback
+  function rr(x,y,w,h,r){
+    if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); return; }
+    r=Math.min(r,w/2,h/2); ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
   }
 
-  // ---- Stall layout ----
+  const CAR_COLORS=['#e05555','#4a7fd4','#6abf69','#e0a030','#b06ab0','#e8ecf2','#d4843a','#5fb4c9'];
+  const BG='#050b11';
+
+  // ---- layout ----
   let stalls=[], laneY=0, stallY=0;
   function layout(){
-    laneY=H*0.74; stallY=H*0.26;
-    const spacing=BL*2.7;
-    const n=Math.max(3,Math.floor((W-120)/spacing));
+    stallY=H*0.24; laneY=H*0.64;
+    const CL=Math.min(170, W*0.17), CW=CL*0.46;
+    const spacing=CL*1.34;
+    const n=Math.max(3,Math.floor((W-CL)/spacing));
     const startX=(W-(n-1)*spacing)/2;
     stalls=[];
-    for(let k=0;k<n;k++) stalls.push({x:startX+k*spacing, occupied:false});
+    for(let k=0;k<n;k++) stalls.push({x:startX+k*spacing, id:String.fromCharCode(65+k)});
+    window.__CL=CL;
   }
-  layout(); window.addEventListener('resize',layout);
+  layout(); window.addEventListener('resize',()=>{resize();layout();});
 
-  // ---- Cars: state machine driveIn -> turnIn -> parked -> turnOut -> driveOut ----
-  const DUR={driveIn:2.2, turnIn:1.2, parked:4.5+Math.random()*3, turnOut:1.2, driveOut:3.0};
+  // ---- cars ----
+  const DUR={drive:3.4, park:1.6, wait:5.0+Math.random()*4, pull:1.6, exit:3.6};
   const cars=[];
-  function spawnCar(i){
+  function spawn(i){
     const stall=stalls[i%stalls.length];
-    cars[i]={
-      stall, state:'driveIn', t:0, dur:DUR, x:-140, y:laneY, angle:0,
-      cx:-140, cy:laneY, phase:i*1.7, bob:Math.random()*6.28, hue:Math.floor(Math.random()*KEYCAPS.length)
-    };
+    return {stall, state:'drive', t:0, dur:DUR, x:-200, y:laneY, ang:0,
+      color:CAR_COLORS[i%CAR_COLORS.length], phase:Math.random()*Math.PI*2};
   }
-  for(let i=0;i<5;i++) spawnCar(i);
-  // stagger initial states so the lot looks alive immediately
-  [['turnIn',0.6],['parked',3.1],['driveOut',0.5],['parked',1.6],['turnIn',0.2]].forEach((s,i)=>{
-    if(cars[i]){ cars[i].state=s[0]; cars[i].t=s[1]; }
-  });
+  for(let i=0;i<5;i++) cars.push(spawn(i));
+  if(reduced){
+    cars.forEach(c=>{ c.state='wait'; c.x=c.stall.x; c.y=stallY; c.ang=-Math.PI/2; });
+  } else {
+    [['drive',1.2],['park',0.5],['wait',2.8],['park',1.0],['drive',2.4]].forEach((s,i)=>{
+      if(cars[i]){ cars[i].state=s[0]; cars[i].t=s[1]; }
+    });
+  }
 
   function lerp(a,b,t){ return a+(b-a)*t; }
-  function ease(t){ return t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2; }
+  function ease(t){ return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2; }
 
-  let time=0;
-  let glyphCount=0;
-  function draw(){
-    ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
-    glyphCount=0;
-    time+=0.016;
-    ctx.textAlign='center'; ctx.textBaseline='middle';
-    const FONTPX=CELL;
-    ctx.font='bold '+FONTPX+'px "Courier New",Monaco,monospace';
-    if(window.__lotDebug!==true){ window.__lotDebug=true;
-      window.__lot={W,H,COLS,ROWS,CELL,BL,BH,stalls:stalls.length,stallX:stalls.map(s=>Math.round(s.x)),laneY:Math.round(laneY),stallY:Math.round(stallY),cars:cars.map(c=>({s:c.state,x:Math.round(c.cx),y:Math.round(c.cy)}))};
-    }
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let time=0, last=0;
 
-    // ---- static lot markings (drawn as dim ASCII tiles) ----
-    const markings=[]; // {x,y,ch,color,alpha}
-    // stall bay lines + back curb
-    stalls.forEach((s,k)=>{
-      for(let yy=stallY-BH*1.5; yy<=laneY-BH*0.9; yy+=CELL){
-        markings.push({x:s.x-BL*1.25, y:yy, ch:'|', color:'#46587a', alpha:0.7});
-        markings.push({x:s.x+BL*1.25, y:yy, ch:'|', color:'#46587a', alpha:0.7});
-      }
-      // stall number tag
-      markings.push({x:s.x, y:laneY-BH*1.15, ch:String.fromCharCode(65+k), color:'#8da6bd', alpha:0.8});
-    });
-    // back curb line
-    for(let xx=0; xx<=W; xx+=CELL) markings.push({x:xx, y:stallY-BH*1.75, ch:'_', color:'#54668a', alpha:0.6});
-    // lane dashes
-    for(let xx=CELL; xx<=W; xx+=CELL*3){ markings.push({x:xx, y:laneY, ch:'-', color:'#5a6e8e', alpha:0.7}); }
-    // entrance marker left
-    for(let yy=laneY-3*CELL; yy<=laneY+3*CELL; yy+=CELL) markings.push({x:6, y:yy, ch:':', color:'#7a8ba8', alpha:0.7});
-
-    markings.forEach(m=>{
-      const gx=Math.round(m.x/CELL)*CELL, gy=Math.round(m.y/CELL)*CELL;
-      ctx.fillStyle=m.color; ctx.globalAlpha=m.alpha;
-      ctx.fillText(m.ch,gx,gy); ctx.globalAlpha=1;
-      glyphCount++;
-    });
-
-    // ---- cars ----
-    for(let i=0;i<cars.length;i++){
-      const c=cars[i];
-      c.t+=0.016;
-      const stallX=c.stall.x;
-      // state transitions
-      if(c.state==='driveIn'){
-        const p=Math.min(1,c.t/c.dur.driveIn);
-        c.x=lerp(-140,stallX-BL*0.4,ease(p)); c.y=laneY; c.angle=0;
-        if(p>=1){ c.state='turnIn'; c.t=0; }
-      } else if(c.state==='turnIn'){
-        const p=Math.min(1,c.t/c.dur.turnIn);
-        c.x=stallX; c.y=lerp(laneY,stallY,ease(p)); c.angle=lerp(0,-Math.PI/2,ease(p));
-        if(p>=1){ c.state='parked'; c.t=0; }
-      } else if(c.state==='parked'){
-        const p=Math.min(1,c.t/c.dur.parked);
-        c.x=stallX+Math.sin(time*1.4+c.bob)*1.6;
-        c.y=stallY+Math.sin(time*1.1+c.bob)*2.2; c.angle=-Math.PI/2;
-        if(p>=1){ c.state='turnOut'; c.t=0; }
-      } else if(c.state==='turnOut'){
-        const p=Math.min(1,c.t/c.dur.turnOut);
-        c.y=lerp(stallY,laneY,ease(p)); c.x=stallX; c.angle=lerp(-Math.PI/2,0,ease(p));
-        if(p>=1){ c.state='driveOut'; c.t=0; }
-      } else if(c.state==='driveOut'){
-        const p=Math.min(1,c.t/c.dur.driveOut);
-        c.x=lerp(stallX,W+160,ease(p)); c.y=laneY; c.angle=0;
-        if(p>=1){ c.state='driveIn'; c.t=0; c.dur.parked=4.5+Math.random()*3; }
-      }
-      c.cx=c.x; c.cy=c.y;
-    }
-
-    // ---- draw the tile field ----
-    for(let ry=0; ry<ROWS; ry++){
-      const py=ry*CELL+CELL/2;
-      for(let rx=0; rx<COLS; rx++){
-        const px=rx*CELL+CELL/2;
-        let hit=null, bestLum=0;
-        for(let i=0;i<cars.length;i++){
-          const c=cars[i];
-          // Rotation-safe cull: the long axis is BL, so cull on a BL-based square
-          if(px<c.cx-CAR_RAD||px>c.cx+CAR_RAD||py<c.cy-CAR_RAD||py>c.cy+CAR_RAD) continue;
-          const dx=px-c.cx, dy=py-c.cy;
-          const cos=Math.cos(c.angle), sin=Math.sin(c.angle);
-          const lx=( dx*cos+dy*sin)/BL;
-          const ly=(-dx*sin+dy*cos)/BH;
-          if(lx<-1.05||lx>1.05) continue;
-          const r=carLumAt(lx,ly);
-          if(r.lum>bestLum){ bestLum=r.lum; hit=r; }
-        }
-        const h=hash2(rx,ry);
-        const morphT=Math.floor(time*3.0+h*7);
-        if(hit && bestLum>0.03){
-          const idx=Math.min(RAMP.length-1,Math.floor(bestLum*RAMP.length*0.98));
-          const ch=RAMP[idx];
-          if(ch!==' '){
-            let col;
-            switch(hit.kind){
-              case 'head': col='#ffffff'; break;
-              case 'tail': col='#e05555'; break;
-              case 'wheel': col='#3a4a5e'; break;
-              case 'cabin': col='#e8ecf2'; break;
-              case 'glass': col='#7687a0'; break;
-              default: col=KEYCAPS[Math.floor(h*KEYCAPS.length+morphT*0.4)%KEYCAPS.length];
-            }
-            ctx.fillStyle=col;
-            ctx.globalAlpha=Math.min(1,Math.max(0.62,bestLum*1.2));
-            ctx.fillText(ch,px,py);
-            ctx.globalAlpha=1;
-            glyphCount++;
-          }
-        } else {
-          // background field: sparse dim drifting tiles
-          const fieldN=Math.sin(rx*0.31+time*0.55)*Math.cos(ry*0.27-time*0.35)+Math.sin((rx+ry)*0.17+time*0.8);
-          if(fieldN>0.62){
-            const dimR=' .-:'.split('');
-            const dc=dimR[Math.floor(h*dimR.length+morphT)%dimR.length];
-            if(dc!==' '){
-              ctx.fillStyle=h>0.7?'#3a4a5e':'#232f40';
-              ctx.globalAlpha=(fieldN-0.62)*1.2;
-              ctx.fillText(dc,px,py); ctx.globalAlpha=1;
-              glyphCount++;
-            }
-          }
-        }
+  function updateCars(dt){
+    for(const c of cars){
+      c.t+=dt;
+      const sx=c.stall.x, R=laneY-stallY;
+      if(c.state==='drive'){
+        const p=Math.min(1,c.t/c.dur.drive);
+        c.x=lerp(-200,sx+R*0.55,ease(p)); c.y=laneY; c.ang=0;
+        if(p>=1){ c.state='park'; c.t=0; }
+      } else if(c.state==='park'){
+        const p=Math.min(1,c.t/c.dur.park);
+        // smooth quarter-turn into the stall via quadratic bezier
+        const e=ease(p);
+        const A={x:sx+R*0.55,y:laneY}, C={x:sx+R*1.15,y:laneY-R*0.75}, B={x:sx,y:stallY};
+        const mt=1-e;
+        c.x=mt*mt*A.x+2*mt*e*C.x+e*e*B.x;
+        c.y=mt*mt*A.y+2*mt*e*C.y+e*e*B.y;
+        c.ang=lerp(0,-Math.PI/2,e);
+        if(p>=1){ c.state='wait'; c.t=0; }
+      } else if(c.state==='wait'){
+        const p=Math.min(1,c.t/c.dur.wait);
+        c.x=sx+Math.sin(time*1.3+c.phase)*1.8;
+        c.y=stallY+Math.sin(time*0.9+c.phase)*2.4;
+        c.ang=-Math.PI/2;
+        if(p>=1){ c.state='pull'; c.t=0; }
+      } else if(c.state==='pull'){
+        const p=Math.min(1,c.t/c.dur.pull);
+        const e=ease(p);
+        const A={x:sx,y:stallY}, C={x:sx-R*0.55,y:stallY+R*0.7}, B={x:sx+R*0.55,y:laneY};
+        const mt=1-e;
+        c.x=mt*mt*A.x+2*mt*e*C.x+e*e*B.x;
+        c.y=mt*mt*A.y+2*mt*e*C.y+e*e*B.y;
+        c.ang=lerp(-Math.PI/2,0,e);
+        if(p>=1){ c.state='exit'; c.t=0; }
+      } else if(c.state==='exit'){
+        const p=Math.min(1,c.t/c.dur.exit);
+        c.x=lerp(sx+R*0.55,W+220,ease(p)); c.y=laneY; c.ang=0;
+        if(p>=1){ c.state='drive'; c.t=0; c.dur.wait=5.0+Math.random()*4; }
       }
     }
-    raf=requestAnimationFrame(draw);
-    if(window.__lot) window.__lot.glyphs=glyphCount;
   }
-  let raf=requestAnimationFrame(draw);
+
+  // ---- drawing ----
+  function drawFloor(){
+    ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+    // asphalt base
+    ctx.fillStyle='#0a1622'; ctx.fillRect(0,0,W,H);
+    // subtle grid texture
+    ctx.strokeStyle='rgba(146,165,191,0.045)'; ctx.lineWidth=1;
+    for(let x=0;x<W;x+=48){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for(let y=0;y<H;y+=48){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    // light pools (ceiling lamps)
+    [[0.15,0.1],[0.5,0.06],[0.85,0.1],[0.32,0.5],[0.68,0.5],[0.15,0.75],[0.85,0.75]].forEach(([fx,fy])=>{
+      const g=ctx.createRadialGradient(W*fx,H*fy,0,W*fx,H*fy,230);
+      g.addColorStop(0,'rgba(255,244,214,0.055)'); g.addColorStop(1,'rgba(255,244,214,0)');
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    });
+    // back wall / curb
+    ctx.fillStyle='#101d2e'; ctx.fillRect(0,0,W,stallY-52);
+    ctx.fillStyle='#16263c'; ctx.fillRect(0,stallY-52,W,6);
+    // stalls + bay lines
+    const CL=window.__CL||170, CW=CL*0.46;
+    stalls.forEach(s=>{
+      ctx.strokeStyle='rgba(146,165,191,0.5)'; ctx.lineWidth=2;
+      [-CW/2-6, CW/2+6].forEach(ox=>{
+        ctx.beginPath(); ctx.moveTo(s.x+ox, stallY-34); ctx.lineTo(s.x+ox, laneY-6); ctx.stroke();
+      });
+      ctx.beginPath(); ctx.moveTo(s.x-CW/2-6, laneY-6); ctx.lineTo(s.x+CW/2+6, laneY-6); ctx.stroke();
+      // stall id
+      ctx.fillStyle='rgba(146,165,191,0.55)';
+      ctx.font='600 13px "Instrument Sans",sans-serif'; ctx.textAlign='center';
+      ctx.fillText(s.id, s.x, stallY-44);
+    });
+    // lane dashes
+    ctx.strokeStyle='rgba(224,160,48,0.5)'; ctx.lineWidth=3; ctx.setLineDash([26,20]);
+    ctx.beginPath(); ctx.moveTo(0,laneY+40); ctx.lineTo(W,laneY+40); ctx.stroke();
+    ctx.setLineDash([]);
+    // entrance arrow
+    ctx.fillStyle='rgba(224,160,48,0.65)';
+    ctx.beginPath(); ctx.moveTo(10,laneY-14); ctx.lineTo(34,laneY); ctx.lineTo(10,laneY+14); ctx.closePath(); ctx.fill();
+  }
+
+  function drawCar(c){
+    const CL=window.__CL||170, CW=CL*0.46;
+    ctx.save();
+    ctx.translate(c.x,c.y);
+    ctx.rotate(c.ang);
+    const L=CL, Wd=CW;
+    // ground shadow
+    ctx.fillStyle='rgba(0,0,0,0.4)';
+    rr(-L/2+5, -Wd/2+9, L, Wd, 16); ctx.fill();
+    // wheels
+    ctx.fillStyle='#0a0d13';
+    rr(-L*0.34, -Wd/2-5, 22, 9, 4); ctx.fill();
+    rr( L*0.12, -Wd/2-5, 22, 9, 4); ctx.fill();
+    rr(-L*0.34,  Wd/2-4, 22, 9, 4); ctx.fill();
+    rr( L*0.12,  Wd/2-4, 22, 9, 4); ctx.fill();
+    // body
+    const grad=ctx.createLinearGradient(0,-Wd/2,0,Wd/2);
+    grad.addColorStop(0,c.color); grad.addColorStop(1,shade(c.color,-26));
+    ctx.fillStyle=grad;
+    rr(-L/2, -Wd/2, L, Wd, 16); ctx.fill();
+    // top highlight
+    ctx.fillStyle='rgba(255,255,255,0.12)';
+    rr(-L/2+7, -Wd/2+5, L-14, Wd*0.20, 10); ctx.fill();
+    // cabin (roof)
+    ctx.fillStyle=shade(c.color,-38);
+    rr(-L*0.20, -Wd*0.38, L*0.44, Wd*0.76, 10); ctx.fill();
+    // windshield
+    ctx.fillStyle='rgba(146,165,191,0.6)';
+    rr( L*0.24, -Wd*0.33, 16, Wd*0.66, 6); ctx.fill();
+    // rear window
+    ctx.fillStyle='rgba(146,165,191,0.4)';
+    rr(-L*0.32, -Wd*0.30, 12, Wd*0.60, 6); ctx.fill();
+    // headlights
+    ctx.fillStyle='#fff6d8';
+    rr( L*0.465, -Wd*0.40, 10, 15, 3); ctx.fill();
+    rr( L*0.465,  Wd*0.25, 10, 15, 3); ctx.fill();
+    // taillights
+    ctx.fillStyle='#ff4d4d';
+    rr(-L*0.49, -Wd*0.42, 7, 13, 3); ctx.fill();
+    rr(-L*0.49,  Wd*0.29, 7, 13, 3); ctx.fill();
+    // headlight beams while moving
+    if(c.state==='drive'||c.state==='park'||c.state==='pull'){
+      const beamLen=(c.state==='drive')?150:70;
+      const g=ctx.createLinearGradient(L*0.5,0,L*0.5+beamLen,0);
+      g.addColorStop(0,'rgba(255,246,216,0.20)'); g.addColorStop(1,'rgba(255,246,216,0)');
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.moveTo(L*0.5,-Wd*0.3); ctx.lineTo(L*0.5+beamLen,-Wd*0.75);
+      ctx.lineTo(L*0.5+beamLen, Wd*0.75); ctx.lineTo(L*0.5, Wd*0.3); ctx.closePath(); ctx.fill();
+    }
+    // taillight glow on exit
+    if(c.state==='exit'||c.state==='pull'){
+      ctx.fillStyle='rgba(255,77,77,0.28)';
+      rr(-L*0.49-12, -Wd*0.44, 12, Wd*0.88, 6); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function shade(hex,amt){
+    const n=parseInt(hex.slice(1),16);
+    const r=Math.max(0,Math.min(255,(n>>16)+amt));
+    const g=Math.max(0,Math.min(255,((n>>8)&255)+amt));
+    const b=Math.max(0,Math.min(255,(n&255)+amt));
+    return 'rgb('+r+','+g+','+b+')';
+  }
+
+  function frame(ts){
+    const dt=Math.min(0.05,(ts-last)/1000||0.016); last=ts; time+=dt;
+    drawFloor();
+    if(!reduced) updateCars(dt);
+    else { /* static: cars parked */ }
+    cars.forEach(drawCar);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 })();
