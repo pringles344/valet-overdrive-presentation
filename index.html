@@ -7,161 +7,144 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Instrument+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+<link rel="stylesheet" href="/css/theme.css">
 </head>
 <body>
 <canvas id="fish-bg"></canvas>
-<div class="depth-pane"></div>
+<div class="reveal">
+  <div class="slides">
 
-<div id="car-toolbar">
-  <div class="tb-head">Selected slide element · state</div>
-  <div id="car-sel-name">Card —</div>
-  <div class="tb-grid">
-    <button>Parked</button>
-    <button>Driving</button>
-    <button>Retrieving</button>
-    <button>Waiting</button>
-  </div>
-  <div style="margin-top:8px;font-size:11px;color:var(--text-muted)">Click a card · states drive animation</div>
-</div>
-
-<div class="deck">
-
-  <!-- SLIDE 1: TITLE -->
-  <section class="slide active" id="s1" data-index="0">
-    <span class="eyebrow fade-in stagger-1">Summative Assessment 1 · Final Showcase</span>
-    <h1 class="fade-in stagger-2">Valet Overdrive</h1>
-    <p class="fade-in stagger-3" style="font-size:20px;color:var(--text-muted);max-width:560px">
-      A turn-based valet parking roguelike with Balatro-style scoring under real-time clock pressure.<br>
-      Build at night, serve by day, hit quota on day 7.
-    </p>
-    <div style="margin-top:40px;display:flex;flex-wrap:wrap;gap:10px">
-      <span class="chip fade-in stagger-4">Pritom Mandol</span>
-      <span class="chip fade-in stagger-5">University FMP</span>
-      <span class="chip fade-in stagger-6">Godot 4.7 · GDScript</span>
-    </div>
-  </section>
-
-  <!-- SLIDE 2: INTRODUCTION & PERSONAL VISION -->
-  <section class="slide" id="s2" data-index="1">
-    <span class="eyebrow fade-in stagger-1">1 · Introduction &amp; Personal Vision</span>
-    <h2 class="fade-in stagger-2">My background shapes a game where layout is strategy</h2>
-    <div class="two-col">
-      <div>
-        <p class="fade-in stagger-3"><strong>Introduce yourself and your game concept.</strong> I am Pritom Mandol, a games student building <em>Valet Overdrive</em> — a 2D parking-lot puzzle roguelike where you run a real-time lot, park and retrieve cars before the shift clock runs out, then score Balatro-style.</p>
-        <p class="fade-in stagger-4"><strong>Background in games.</strong> My practice sits at the intersection of systems design and spatial puzzles: Godot 4.7, GDScript, A* pathfinding, tilemaps, and procedural pixel-art pipelines. I think in mechanics first — every system must earn its place.</p>
-        <p class="fade-in stagger-5"><strong>Genre, audience, inspiration.</strong> Genre: turn-based valet-parking puzzle / roguelike hybrid. Audience: solo midcore player, 30–60 min week-runs. Inspiration: Balatro&rsquo;s three-tier scoring, Gen 5 Pokémon&rsquo;s 2.5D oblique register, tower-defense throughput pressure.</p>
+    <!-- SLIDE 1: TITLE -->
+    <section>
+      <span class="eyebrow r-fragment">Summative Assessment 1 · Final Showcase</span>
+      <h1>Valet Overdrive</h1>
+      <p class="lead">A turn-based valet parking roguelike with Balatro-style scoring under real-time clock pressure.<br>Build at night, serve by day, hit quota on day 7.</p>
+      <div class="chips">
+        <span class="chip">Pritom Mandol</span>
+        <span class="chip">University FMP</span>
+        <span class="chip">Godot 4.7 · GDScript</span>
       </div>
-      <div class="bezel fade-in stagger-6">
-        <div class="bezel-inner">
-          <span class="mlo">MLO1 · MLO4</span>
-          <h3 style="margin-top:0">Creative vision &amp; ambitions</h3>
-          <p style="margin:0">Layout is strategy — every module changes what the lot can do. The clock is the enemy — time is spent, not earned. Scoring is legible — Chips × Lot Mult × Trinket Mult, always visible, always explainable.</p>
+    </section>
+
+    <!-- SLIDE 2: INTRODUCTION & PERSONAL VISION -->
+    <section>
+      <span class="eyebrow">1 · Introduction & Personal Vision</span>
+      <h2>My background shapes a game where layout is strategy</h2>
+      <div class="two-col">
+        <div>
+          <p class="fragment"><strong>Introduce yourself and your game concept.</strong> I am Pritom Mandol, a games student building <em>Valet Overdrive</em> — a 2D parking-lot puzzle roguelike where you run a real-time lot, park and retrieve cars before the shift clock runs out, then score Balatro-style.</p>
+          <p class="fragment"><strong>Background in games.</strong> My practice sits at the intersection of systems design and spatial puzzles: Godot 4.7, GDScript, A* pathfinding, tilemaps, and procedural pixel-art pipelines. I think in mechanics first — every system must earn its place.</p>
+          <p class="fragment"><strong>Genre, audience, inspiration.</strong> Genre: turn-based valet-parking puzzle / roguelike hybrid. Audience: solo midcore player, 30–60 min week-runs. Inspiration: Balatro&rsquo;s three-tier scoring, Gen 5 Pokémon&rsquo;s 2.5D oblique register, tower-defense throughput pressure.</p>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SLIDE 3: FMP & PITCH -->
-  <section class="slide" id="s3" data-index="2">
-    <span class="eyebrow fade-in stagger-1">2 · FMP &amp; Pitch</span>
-    <h2 class="fade-in stagger-2">Clock pressure makes a valet lot appealing to midcore players</h2>
-    <div class="two-col">
-      <div>
-        <p class="fade-in stagger-3"><strong>Intended audience.</strong> Solo midcore players who want a 30–60 minute week-run — deep enough to optimise, short enough to finish. PC release via itch.io soft launch, Steam later.</p>
-        <p class="fade-in stagger-4"><strong>What makes it appealing.</strong> The lot is a puzzle, not a chore. Concurrent drives mean serving more cars burns the shift faster — throughput and pacing are the same decision. Geometry is the multiplier: a stall near the door is genuinely cheaper to serve.</p>
-        <p class="fade-in stagger-5"><strong>Aims &amp; objectives.</strong> Deliver a 7-day week with a hard day-7 quota gate, a nightly shop with Stars currency, module placement with autotiling and zones, and a deterministic audit sweep — all scored Balatro-style.</p>
-      </div>
-      <div class="bezel fade-in stagger-6">
-        <div class="bezel-inner">
-          <span class="mlo">MLO4</span>
-          <h3 style="margin-top:0">Project context</h3>
-          <p style="margin:0">Builds on the project context form: from placing single tiles to placing multi-cell modules, from energy-per-turn to a continuous drive-driven shift clock, from grid scoring to Chips × Lot Mult × Trinket Mult.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SLIDE 4: CREATIVE & TECHNICAL DEVELOPMENT -->
-  <section class="slide" id="s4" data-index="3">
-    <span class="eyebrow fade-in stagger-1">3 · Creative &amp; Technical Development</span>
-    <h2 class="fade-in stagger-2">Pre-production is done; Phase 1 (shift clock) is next</h2>
-    <div class="grid3">
-      <div class="card fade-in stagger-2">
-        <span class="mlo">MLO1 · MLO3</span>
-        <h3>Process &amp; project management</h3>
-        <p>GDD, tasks/plan.md (31 milestones, 6 phases), tasks/todo.md checklist, ADR-001 (hybrid drive-clock), SignalBus autoload, Git repo on GitHub.</p>
-      </div>
-      <div class="card fade-in stagger-3">
-        <h3>Prototypes &amp; mechanics</h3>
-        <p>Placeholder grid lot, A* pathfinding on AStarGrid2D, car spawner queue, Sprite2D car movement along paths, TileMapLayer dynamic grid.</p>
-      </div>
-      <div class="card fade-in stagger-4">
-        <h3>Tools &amp; technical skills</h3>
-        <p>Godot 4.7 · GDScript · TileMapLayer + AStarGrid2D · procedural pixel-art pipeline (gen_hotel.mjs, gen_autotiles.mjs, render_map.mjs) · 76×38 oblique tiles.</p>
-      </div>
-    </div>
-    <div style="margin-top:26px">
-      <p class="fade-in stagger-5"><strong>Key decisions.</strong> Moved from single tiles to multi-cell modules; replaced energy-per-turn with a drive-driven shift clock (clock advances only during drives, overlap at N×T); scoring runs Chips → Lot Mult → chains → Trinket Mult, never summed.</p>
-      <p class="fade-in stagger-6"><strong>Evolution.</strong> The original grid-era plan (21 milestones) was superseded by the module/scoring model. Foundation (scene, signals, turn manager, pathfinder, tilemap, spawner, movement) and art pipeline are complete.</p>
-    </div>
-  </section>
-
-  <!-- SLIDE 5: CRITICAL REFLECTION -->
-  <section class="slide" id="s5" data-index="4">
-    <span class="eyebrow fade-in stagger-1">4 · Critical Reflection &amp; Evaluation</span>
-    <h2 class="fade-in stagger-2">What worked, what changed, what&rsquo;s next</h2>
-    <div class="two-col">
-      <div>
-        <div class="bezel fade-in stagger-2">
-          <div class="bezel-inner" style="border-left:4px solid var(--accent-secondary)">
-            <span class="mlo" style="color:var(--accent-secondary)">What worked</span>
-            <p style="margin:0 0 8px">Foundation is solid — pathfinder, tilemap, spawner, movement all parse and run. Art pipeline generates tiles end-to-end. ADR-001 locked the clock model before code, preventing rework.</p>
-            <p style="margin:0">Placeholder values are labelled as such until the M6.4 balance pass — no invented finals.</p>
-          </div>
-        </div>
-        <div class="bezel fade-in stagger-3" style="margin-top:14px">
-          <div class="bezel-inner" style="border-left:4px solid var(--accent)">
-            <span class="mlo">Challenges &amp; changes</span>
-            <p style="margin:0 0 8px">Turn-based energy model was replaced by the hybrid drive clock — migration work, not a drop-in. TileSet authoring is the highest-risk technical task (M2.6). Godot binary and valet-check are not on PATH here, blocking headless verification.</p>
-            <p style="margin:0">GDScript parse errors can pass valet-check — direct --script loads required per AGENTS.md.</p>
+        <div class="bezel fragment">
+          <div class="bezel-inner">
+            <span class="mlo">MLO1 · MLO4</span>
+            <h3>Creative vision & ambitions</h3>
+            <p>Layout is strategy — every module changes what the lot can do. The clock is the enemy — time is spent, not earned. Scoring is legible — Chips × Lot Mult × Trinket Mult, always visible, always explainable.</p>
           </div>
         </div>
       </div>
-      <div>
-        <p class="fade-in stagger-4"><strong>Feedback &amp; influence.</strong> The clock pivot (continuous → drive-driven) came from producer review: overlap compresses real time without reducing clock cost, keeping input unlocked.</p>
-        <p class="fade-in stagger-5"><strong>Improvements ahead.</strong> Build M1.1–M1.5 (clock, distance-scaled cost, park/retrieve, arrivals, pacing), then modules &amp; plot (M2), scoring (M3), economy (M4), the week (M5), polish (M6). Save/load with segment-start reload prevents save-scum.</p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SLIDE 6: CAREER & CLOSING -->
-  <section class="slide" id="s6" data-index="5">
-    <span class="eyebrow fade-in stagger-1">5 · Career aspirations &amp; closing</span>
-    <h2 class="fade-in stagger-2">Professional skills connect this project to my future</h2>
-    <div class="two-col">
-      <div>
-        <p class="fade-in stagger-2"><strong>Professional skills to develop.</strong> Systems design, technical architecture, live-service pacing, data-driven content pipelines, and shipping a complete game loop from pre-production to balance.</p>
-        <p class="fade-in stagger-3"><strong>Career ambitions.</strong> Connect Valet Overdrive&rsquo;s clock-driven systems and Balatro-style scoring to a future in gameplay and systems design — where layout, time, and economy are the same decision.</p>
-        <p class="fade-in stagger-4"><strong>Closing statement.</strong> A valet lot is a conductor&rsquo;s score — every car a note, every stall an instrument, and the shift is the song. Thank you.</p>
-      </div>
-      <div class="bezel fade-in stagger-5">
-        <div class="bezel-inner" style="text-align:center">
-          <span class="mlo">MLO1</span>
-          <h3 style="margin-top:0">Valet Overdrive</h3>
-          <p style="margin:0;font-size:15px">Build at night · Serve by day · Hit quota on day 7</p>
+    <!-- SLIDE 3: FMP & PITCH -->
+    <section>
+      <span class="eyebrow">2 · FMP & Pitch</span>
+      <h2>Clock pressure makes a valet lot appealing to midcore players</h2>
+      <div class="two-col">
+        <div>
+          <p class="fragment"><strong>Intended audience.</strong> Solo midcore players who want a 30–60 minute week-run — deep enough to optimise, short enough to finish. PC release via itch.io soft launch, Steam later.</p>
+          <p class="fragment"><strong>What makes it appealing.</strong> The lot is a puzzle, not a chore. Concurrent drives mean serving more cars burns the shift faster — throughput and pacing are the same decision. Geometry is the multiplier: a stall near the door is genuinely cheaper to serve.</p>
+          <p class="fragment"><strong>Aims & objectives.</strong> Deliver a 7-day week with a hard day-7 quota gate, a nightly shop with Stars currency, module placement with autotiling and zones, and a deterministic audit sweep — all scored Balatro-style.</p>
+        </div>
+        <div class="bezel fragment">
+          <div class="bezel-inner">
+            <span class="mlo">MLO4</span>
+            <h3>Project context</h3>
+            <p>Builds on the project context form: from placing single tiles to placing multi-cell modules, from energy-per-turn to a continuous drive-driven shift clock, from grid scoring to Chips × Lot Mult × Trinket Mult.</p>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- NAVIGATION -->
-  <div class="nav">
-    <span class="counter" id="counter">01 / 06</span>
-    <button class="btn" id="btnPrev" disabled>Prev</button>
-    <button class="btn active" id="btnNext">Next</button>
+    <!-- SLIDE 4: CREATIVE & TECHNICAL DEVELOPMENT -->
+    <section>
+      <span class="eyebrow">3 · Creative & Technical Development</span>
+      <h2>Pre-production is done; Phase 1 (shift clock) is next</h2>
+      <div class="grid3">
+        <div class="card fragment">
+          <span class="mlo">MLO1 · MLO3</span>
+          <h3>Process & project management</h3>
+          <p>GDD, tasks/plan.md (31 milestones, 6 phases), tasks/todo.md checklist, ADR-001 (hybrid drive-clock), SignalBus autoload, Git repo on GitHub.</p>
+        </div>
+        <div class="card fragment">
+          <h3>Prototypes & mechanics</h3>
+          <p>Placeholder grid lot, A* pathfinding on AStarGrid2D, car spawner queue, Sprite2D car movement along paths, TileMapLayer dynamic grid.</p>
+        </div>
+        <div class="card fragment">
+          <h3>Tools & technical skills</h3>
+          <p>Godot 4.7 · GDScript · TileMapLayer + AStarGrid2D · procedural pixel-art pipeline (gen_hotel.mjs, gen_autotiles.mjs, render_map.mjs) · 76×38 oblique tiles.</p>
+        </div>
+      </div>
+      <div class="footer-block">
+        <p class="fragment"><strong>Key decisions.</strong> Moved from single tiles to multi-cell modules; replaced energy-per-turn with a drive-driven shift clock (clock advances only during drives, overlap at N×T); scoring runs Chips → Lot Mult → chains → Trinket Mult, never summed.</p>
+        <p class="fragment"><strong>Evolution.</strong> The original grid-era plan (21 milestones) was superseded by the module/scoring model. Foundation (scene, signals, turn manager, pathfinder, tilemap, spawner, movement) and art pipeline are complete.</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: CRITICAL REFLECTION -->
+    <section>
+      <span class="eyebrow">4 · Critical Reflection & Evaluation</span>
+      <h2>What worked, what changed, what&rsquo;s next</h2>
+      <div class="two-col">
+        <div>
+          <div class="bezel fragment">
+            <div class="bezel-inner green">
+              <span class="mlo green">What worked</span>
+              <p>Foundation is solid — pathfinder, tilemap, spawner, movement all parse and run. Art pipeline generates tiles end-to-end. ADR-001 locked the clock model before code, preventing rework.</p>
+              <p class="tight">Placeholder values are labelled as such until the M6.4 balance pass — no invented finals.</p>
+            </div>
+          </div>
+          <div class="bezel fragment">
+            <div class="bezel-inner amber">
+              <span class="mlo amber">Challenges & changes</span>
+              <p>Turn-based energy model was replaced by the hybrid drive clock — migration work, not a drop-in. TileSet authoring is the highest-risk technical task (M2.6). Godot binary and valet-check are not on PATH here, blocking headless verification.</p>
+              <p class="tight">GDScript parse errors can pass valet-check — direct --script loads required per AGENTS.md.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="fragment"><strong>Feedback & influence.</strong> The clock pivot (continuous → drive-driven) came from producer review: overlap compresses real time without reducing clock cost, keeping input unlocked.</p>
+          <p class="fragment"><strong>Improvements ahead.</strong> Build M1.1–M1.5 (clock, distance-scaled cost, park/retrieve, arrivals, pacing), then modules & plot (M2), scoring (M3), economy (M4), the week (M5), polish (M6). Save/load with segment-start reload prevents save-scum.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: CAREER & CLOSING -->
+    <section>
+      <span class="eyebrow">5 · Career aspirations & closing</span>
+      <h2>Professional skills connect this project to my future</h2>
+      <div class="two-col">
+        <div>
+          <p class="fragment"><strong>Professional skills to develop.</strong> Systems design, technical architecture, live-service pacing, data-driven content pipelines, and shipping a complete game loop from pre-production to balance.</p>
+          <p class="fragment"><strong>Career ambitions.</strong> Connect Valet Overdrive&rsquo;s clock-driven systems and Balatro-style scoring to a future in gameplay and systems design — where layout, time, and economy are the same decision.</p>
+          <p class="fragment"><strong>Closing statement.</strong> A valet lot is a conductor&rsquo;s score — every car a note, every stall an instrument, and the shift is the song. Thank you.</p>
+        </div>
+        <div class="bezel fragment">
+          <div class="bezel-inner center">
+            <span class="mlo">MLO1</span>
+            <h3>Valet Overdrive</h3>
+            <p>Build at night · Serve by day · Hit quota on day 7</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
 <script src="/js/main.js"></script>
 </body>
 </html>

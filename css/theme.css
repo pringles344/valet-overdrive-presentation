@@ -1,0 +1,83 @@
+/* ===== Valet Overdrive — reveal.js theme overrides (ASCII car-lot aesthetic) ===== */
+:root{
+  --bg:#050b11;
+  --surface:rgba(10,21,33,0.82);
+  --accent:#7687a0;
+  --accent-2:#92a5bf;
+  --green:#6abf69;
+  --amber:#e0a030;
+  --text:#ffffff;
+  --text-dim:#9fb0c4;
+  --border:#293444;
+  --ease:cubic-bezier(0.34,1.56,0.64,1);
+}
+body{background:var(--bg);font-family:'Lora',Georgia,serif}
+.reveal{font-family:'Lora',Georgia,serif;font-size:20px;color:var(--text)}
+.reveal .slides{text-align:left}
+/* Keep slides transparent so the ASCII lot animation shows behind */
+.reveal .slides section{background:transparent!important;box-shadow:none;padding:20px 40px}
+.reveal .backgrounds{background:transparent}
+
+/* Typography */
+.reveal h1,.reveal h2,.reveal h3{font-family:'Instrument Sans',sans-serif;color:var(--text);
+  text-shadow:0 2px 12px rgba(5,11,17,0.95),0 0 2px rgba(5,11,17,0.9);letter-spacing:-0.01em;font-weight:700;margin:0 0 16px}
+.reveal h1{font-size:clamp(40px,6vw,84px);font-weight:800;letter-spacing:-0.02em}
+.reveal h2{font-size:clamp(28px,4.2vw,46px)}
+.reveal h3{font-size:22px;font-weight:600}
+.reveal p{color:var(--text);line-height:1.5;margin:0 0 12px;text-shadow:0 1px 6px rgba(5,11,17,0.95)}
+.reveal a{color:var(--accent-2)}
+.reveal .lead{font-size:22px;color:var(--text-dim)}
+.reveal em{color:var(--green);font-style:normal;font-weight:700}
+.reveal .tight{margin:8px 0 0;font-size:16px;color:var(--text-dim)}
+
+/* Eyebrow + chips + mlo labels */
+.eyebrow,.reveal .eyebrow{display:inline-block;font-family:'Instrument Sans',sans-serif;font-size:11px;
+  letter-spacing:0.28em;text-transform:uppercase;color:var(--accent-2);font-weight:700;margin:0 0 14px;
+  padding:5px 12px;border:1px solid rgba(146,165,191,0.35);border-radius:999px;text-shadow:none}
+.chips{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-block;background:rgba(10,21,33,0.9);color:var(--text);padding:6px 14px;
+  border:1px solid var(--border);border-radius:999px;font-family:'Instrument Sans',sans-serif;
+  font-size:11px;letter-spacing:0.18em;text-transform:uppercase;text-shadow:none}
+.mlo{font-family:'Instrument Sans',sans-serif;font-size:11px;color:var(--accent-2);letter-spacing:0.2em;
+  text-transform:uppercase;display:block;margin-bottom:6px;text-shadow:none}
+.mlo.green{color:var(--green)}.mlo.amber{color:var(--amber)}
+
+/* Card + bezel (glass panels) */
+.bezel{padding:3px;background:rgba(41,52,68,0.9);border-radius:20px;margin-top:8px}
+.bezel-inner{background:var(--surface);border:2px solid var(--border);border-radius:17px;padding:22px;
+  backdrop-filter:blur(6px)}
+.bezel-inner.center{text-align:center}
+.bezel-inner.green{border-left:5px solid var(--green)}
+.bezel-inner.amber{border-left:5px solid var(--amber)}
+.bezel-inner h3{margin:0 0 8px;font-size:20px}
+
+/* Two-column + grid layouts */
+.two-col{display:grid;grid-template-columns:1.05fr 0.95fr;gap:36px;margin-top:26px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:22px}
+.footer-block{margin-top:22px}
+.card{background:var(--surface);border:2px solid var(--border);border-radius:20px;padding:20px;
+  transition:transform .3s var(--ease),border-color .3s var(--ease)}
+.card:hover{transform:translateY(-4px);border-color:var(--accent-2)}
+.card h3{font-size:18px;margin:0 0 8px}
+.card p{font-size:15px;line-height:1.45;margin:0}
+
+/* ASCII car-lot canvas sits behind reveal */
+#fish-bg{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;background:var(--bg)}
+.reveal{position:relative;z-index:1}
+
+/* reveal chrome */
+.reveal .progress{color:var(--green);height:4px}
+.reveal .controls{color:var(--accent-2)}
+.reveal .slide-number{font-family:'Instrument Sans',sans-serif;background:rgba(10,21,33,0.85);
+  color:var(--text-dim);border:1px solid var(--border);padding:4px 10px;border-radius:999px;font-size:11px}
+
+/* Fragments */
+.reveal .fragments .fragment{transition:opacity .4s var(--ease)}
+.reveal .slides section .fragment.fade-in{opacity:0}
+.reveal .slides section .fragment.current-fragment,.reveal .slides section .fragment.visible{opacity:1!important}
+
+@media (max-width:900px){
+  .reveal{font-size:16px}
+  .two-col,.grid3{grid-template-columns:1fr}
+  .reveal .slides section{padding:12px 16px}
+}
