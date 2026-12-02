@@ -92,12 +92,17 @@ window.addEventListener('load',()=>{});
   function ease(t){ return t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2; }
 
   let time=0;
+  let glyphCount=0;
   function draw(){
     ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+    glyphCount=0;
     time+=0.016;
     ctx.textAlign='center'; ctx.textBaseline='middle';
     const FONTPX=CELL;
     ctx.font='bold '+FONTPX+'px "Courier New",Monaco,monospace';
+    if(window.__lotDebug!==true){ window.__lotDebug=true;
+      window.__lot={W,H,COLS,ROWS,CELL,BL,BH,stalls:stalls.length,stallX:stalls.map(s=>Math.round(s.x)),laneY:Math.round(laneY),stallY:Math.round(stallY),cars:cars.map(c=>({s:c.state,x:Math.round(c.cx),y:Math.round(c.cy)}))};
+    }
 
     // ---- static lot markings (drawn as dim ASCII tiles) ----
     const markings=[]; // {x,y,ch,color,alpha}
@@ -121,6 +126,7 @@ window.addEventListener('load',()=>{});
       const gx=Math.round(m.x/CELL)*CELL, gy=Math.round(m.y/CELL)*CELL;
       ctx.fillStyle=m.color; ctx.globalAlpha=m.alpha;
       ctx.fillText(m.ch,gx,gy); ctx.globalAlpha=1;
+      glyphCount++;
     });
 
     // ---- cars ----
@@ -191,6 +197,7 @@ window.addEventListener('load',()=>{});
             ctx.globalAlpha=Math.min(1,Math.max(0.62,bestLum*1.2));
             ctx.fillText(ch,px,py);
             ctx.globalAlpha=1;
+            glyphCount++;
           }
         } else {
           // background field: sparse dim drifting tiles
@@ -202,12 +209,14 @@ window.addEventListener('load',()=>{});
               ctx.fillStyle=h>0.7?'#3a4a5e':'#232f40';
               ctx.globalAlpha=(fieldN-0.62)*1.2;
               ctx.fillText(dc,px,py); ctx.globalAlpha=1;
+              glyphCount++;
             }
           }
         }
       }
     }
     raf=requestAnimationFrame(draw);
+    if(window.__lot) window.__lot.glyphs=glyphCount;
   }
   let raf=requestAnimationFrame(draw);
 })();
