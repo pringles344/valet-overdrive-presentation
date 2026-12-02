@@ -56,58 +56,56 @@ tbBtns.forEach(b=>{
 
   const CHARS='@#S%?*+;:,.-'.split('');
   const COLORS=['#ffffff','#92a5bf','#7687a0','#5f697b','#434d5e'];
-  const FONT='14px "Courier New",Monaco,monospace';
-  const CELL=16; // cell size in px
+  const CELL=14; // keycap tile size in px
+  const FONT=CELL+'px "Courier New",Monaco,monospace';
 
-  // Build a koi fish shape as a set of relative (x,y) offsets.
-  // Body is an elongated ellipse; tail fans out; fins on top/bottom.
+  // Build a koi fish shape: dense keycap tiles on a 14px grid.
+  // Body ellipse + split tail fan + top/bottom fins.
   function makeFishBody(cx,cy,scale,undulate){
     const pts=[];
-    const rx=42*scale, ry=20*scale;
-    // Body tiles on an elliptical grid
-    for(let ty=-ry; ty<=ry; ty+=CELL*0.55){
-      for(let tx=-rx; tx<=rx; tx+=CELL*0.5){
+    const rx=44*scale, ry=20*scale;
+    // Body — dense grid with undulation
+    for(let ty=-ry; ty<=ry; ty+=CELL){
+      for(let tx=-rx; tx<=rx; tx+=CELL){
         const norm=Math.sqrt((tx/rx)**2+(ty/ry)**2);
         if(norm>1) continue;
-        // Undulation: shift x based on y and time
-        const wave=Math.sin(ty/ry*Math.PI+undulate)*6*scale;
-        const px=cx+tx+wave;
-        const py=cy+ty;
-        pts.push({x:px,y:py,baseX:tx,baseY:ty});
+        // Undulation: stronger toward the tail (tx = -rx) than the nose (tx = +rx)
+        const amp=1-Math.abs((tx+rx)/(2*rx));
+        const wave=Math.sin(tx/rx*Math.PI*2+undulate)*amp*12*scale;
+        pts.push({x:cx+tx+wave,y:cy+ty});
       }
     }
-    // Tail (split fin at back)
-    for(let ty=-ry*0.9; ty<=ry*0.9; ty+=CELL*0.5){
-      for(let tx=-rx*1.1; tx<=-rx*0.85; tx+=CELL*0.45){
-        const wave=Math.sin(ty/ry*Math.PI*2+undulate)*4*scale;
-        pts.push({x:cx+tx+wave,y:cy+ty,baseX:tx,baseY:ty});
+    // Tail — split fan at the back
+    for(let ty=-ry*1.0; ty<=ry*1.0; ty+=CELL){
+      for(let tx=-rx*1.55; tx<=-rx*0.95; tx+=CELL){
+        const wave=Math.sin(ty/ry*Math.PI*2+undulate)*5*scale;
+        pts.push({x:cx+tx+wave,y:cy+ty});
       }
+    }
     // Top fin
-    }
-    for(let ty=-ry*1.1; ty<=-ry*0.6; ty+=CELL*0.5){
-      for(let tx=-rx*0.4; tx<=rx*0.4; tx+=CELL*0.5){
-        pts.push({x:cx+tx,y:cy+ty,baseX:tx,baseY:ty});
+    for(let ty=-ry*1.5; ty<=-ry*0.5; ty+=CELL){
+      for(let tx=-rx*0.6; tx<=rx*0.3; tx+=CELL){
+        pts.push({x:cx+tx,y:cy+ty});
       }
     }
     // Bottom fin
-    for(let ty=ry*0.6; ty<=ry*1.1; ty+=CELL*0.5){
-      for(let tx=-rx*0.4; tx<=rx*0.4; tx+=CELL*0.5){
-        pts.push({x:cx+tx,y:cy+ty,baseX:tx,baseY:ty});
+    for(let ty=ry*0.5; ty<=ry*1.5; ty+=CELL){
+      for(let tx=-rx*0.6; tx<=rx*0.3; tx+=CELL){
+        pts.push({x:cx+tx,y:cy+ty});
       }
     }
     return pts;
   }
 
-  const fishCount=5;
+  const fishCount=6;
   const fish=[];
   for(let k=0;k<fishCount;k++){
     fish.push({
       x:Math.random()*width,
       y:Math.random()*height,
-      vx:0.2+Math.random()*0.35,
-      vy:(Math.random()-0.5)*0.2,
-      scale:0.8+Math.random()*0.9,
-      phase:Math.random()*Math.PI*2,
+      vx:0.25+Math.random()*0.4,
+      vy:(Math.random()-0.5)*0.25,
+      scale:0.7+Math.random()*0.9,
       flip:Math.random()>0.5?1:-1
     });
   }
@@ -115,31 +113,30 @@ tbBtns.forEach(b=>{
   let time=0;
   function draw(){
     ctx.clearRect(0,0,width,height);
-    time+=0.015;
+    time+=0.02;
 
     fish.forEach((f,fi)=>{
       f.x+=f.vx*f.flip;
       f.y+=f.vy;
-      if(f.x>width+80) f.x=-80;
-      if(f.x<-80) f.x=width+80;
-      if(f.y>height+60) f.y=-60;
-      if(f.y<-60) f.y=height+60;
+      if(f.x>width+120) f.x=-120;
+      if(f.x<-120) f.x=width+120;
+      if(f.y>height+80) f.y=-80;
+      if(f.y<-80) f.y=height+80;
 
-      const undulate=time*2+fi*2;
+      const undulate=time*1.8+fi*1.7;
       const pts=makeFishBody(f.x,f.y,f.scale,undulate);
 
-      // Assign characters based on position in fish
       pts.forEach((p,j)=>{
-        const charIdx=((j*7+fi*3+Math.floor(time*3))%CHARS.length);
-        const colorIdx=((j*5+fi*2+Math.floor(time*2))%COLORS.length);
-        const cx=Math.round(p.x/CELL)*CELL;
-        const cy=Math.round(p.y/CELL)*CELL;
-        // Only draw if on cell grid (gives keycap tile look)
-        if(Math.abs(p.x-cx)<CELL*0.5 && Math.abs(p.y-cy)<CELL*0.5){
-          ctx.fillStyle=COLORS[colorIdx];
-          ctx.font=FONT;
-          ctx.fillText(CHARS[charIdx],cx,cy);
-        }
+        // Snap to keycap grid
+        const gx=Math.round(p.x/CELL)*CELL;
+        const gy=Math.round(p.y/CELL)*CELL;
+        // Character cycles continuously (morphs)
+        const charIdx=((j*7+fi*3+Math.floor(time*4))%CHARS.length);
+        // Color: white core, fading to blue-gray at edges
+        const colorIdx=((j*5+fi*2+Math.floor(time*3))%COLORS.length);
+        ctx.fillStyle=COLORS[colorIdx];
+        ctx.font=FONT;
+        ctx.fillText(CHARS[charIdx],gx,gy);
       });
     });
     raf=requestAnimationFrame(draw);
